@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Password Studio – Professional Security Tool</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #141526, #1c1e2e);
+      color: #f5f5f5;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.5rem;
+      color: #00eaff;
+      text-shadow: 0 0 15px rgba(0, 234, 255, 0.6);
+    }
+
+    .dashboard {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      height: calc(100% - 120px);
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .box {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(15px);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .box:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 30px rgba(0, 234, 255, 0.4);
+    }
+
+    .box h2 {
+      color: #00eaff;
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      border: none;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      outline: none;
+      resize: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    .strength {
+      font-weight: bold;
+      margin: 0.5rem 0;
+    }
+    .strength.low { color: #ff4d4d; }
+    .strength.medium { color: #ff9933; }
+    .strength.good { color: #33cc33; }
+    .strength.excellent { color: #00eaff; }
+
+    button {
+      background: #00eaff;
+      color: #1e1e2f;
+      border: none;
+      padding: 10px 18px;
+      margin: 0.3rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      background: #00bcd4;
+      transform: translateY(-2px);
+    }
+
+    .output {
+      margin-top: 1rem;
+      font-family: monospace;
+      word-break: break-word;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    /* About Section */
+    .about-box {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .about-box h2 {
+      margin-bottom: 0;
+    }
+    .about-content {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.6s ease, opacity 0.6s ease, padding 0.3s ease;
+      margin-top: 0.5rem;
+      color: #dcdcdc;
+    }
+    .about-box.active .about-content {
+      max-height: 300px;
+      opacity: 1;
+      padding: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Password Studio</h1>
+
+  <div class="dashboard">
+    <!-- Strength Checker -->
+    <div class="box">
+      <h2>🔎 Strength Checker</h2>
+      <input id="passwordInput" type="password" placeholder="Enter your password">
+      <p id="strengthText" class="strength">Strength: –</p>
+      <div class="output">
+        ✅ Requirements for Excellent Password:<br>
+        • At least 12+ characters<br>
+        • Mix of upper & lower case letters<br>
+        • Include numbers<br>
+        • Include special symbols (!@#$%^&*)<br>
+        • Avoid dictionary words
+      </div>
+    </div>
+
+    <!-- Password Generator -->
+    <div class="box">
+      <h2>⚡ Generator</h2>
+      <button onclick="generatePassword()">Generate Strong Password</button>
+      <button onclick="copyPassword()">Copy</button>
+      <div id="generatedOutput" class="output"></div>
+      <div class="output">
+        ⚠️ Generated password should not repeat.<br>
+        ❌ No recovery page is provided.<br>
+        💾 Save it securely and keep confidential.
+      </div>
+    </div>
+
+    <!-- File Encryption -->
+    <div class="box">
+      <h2>🛡 File Encryption (Beta)</h2>
+      <textarea id="fileInput" rows="4" placeholder="Enter text to encrypt..."></textarea>
+      <input id="encPassword" type="password" placeholder="Enter encryption password">
+      <button onclick="encryptText()">Encrypt</button>
+      <button onclick="decryptText()">Decrypt</button>
+      <div id="encOutput" class="output"></div>
+    </div>
+
+    <!-- About Boxes Row -->
+    <div class="box about-box" onclick="toggleAbout(this)">
+      <h2>🔐 Why Strong Passwords Matter</h2>
+      <div class="about-content">
+        <p>Weak passwords are the easiest entry point for hackers. Using long, complex, and unique passwords reduces the risk of brute-force or credential stuffing attacks.</p>
+      </div>
+    </div>
+
+    <div class="box about-box" onclick="toggleAbout(this)">
+      <h2>📂 File Formats & Encryption</h2>
+      <div class="about-content">
+        <p>Encryption ensures files like PDFs, images, or text documents can only be opened with the right key. Common standards include AES for encryption and SHA for hashing.</p>
+      </div>
+    </div>
+
+    <div class="box about-box" onclick="toggleAbout(this)">
+      <h2>⚙️ How Encryption Works</h2>
+      <div class="about-content">
+        <p>Encryption converts readable data into ciphertext using a key. AES-256, for example, uses substitution-permutation networks to make the data unreadable without the key.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById("passwordInput");
+    const strengthText = document.getElementById("strengthText");
+    const generatedOutput = document.getElementById("generatedOutput");
+    const encOutput = document.getElementById("encOutput");
+
+    input.addEventListener("input", () => checkStrength(input.value));
+
+    function checkStrength(password) {
+      let score = 0;
+      if (!password) {
+        strengthText.textContent = "Strength: –";
+        strengthText.className = "strength";
+        return;
+      }
+      if (password.length >= 8) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+      if (password.length >= 12) score++;
+
+      let label = "Low", cls = "low";
+      if (score >= 2) { label = "Medium"; cls = "medium"; }
+      if (score >= 3) { label = "Good"; cls = "good"; }
+      if (score >= 4) { label = "Excellent"; cls = "excellent"; }
+
+      strengthText.textContent = "Strength: " + label;
+      strengthText.className = "strength " + cls;
+    }
+
+    function generatePassword() {
+      const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+{}[]";
+      let pwd = "";
+      for (let i = 0; i < 20; i++) {
+        pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      generatedOutput.textContent = pwd;
+      // stays independent of Strength Checker
+    }
+
+    function copyPassword() {
+      const pwd = generatedOutput.textContent;
+      if (!pwd) return;
+      navigator.clipboard.writeText(pwd).then(() => {
+        alert("Password copied!");
+      });
+    }
+
+    async function getKey(password, salt) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw", enc.encode(password), {name: "PBKDF2"}, false, ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        {name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256"},
+        keyMaterial, {name: "AES-GCM", length: 256}, false, ["encrypt","decrypt"]
+      );
+    }
+
+    async function encryptText() {
+      const text = document.getElementById("fileInput").value;
+      const password = document.getElementById("encPassword").value;
+      if (!text || !password) return alert("Enter text & password");
+
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await getKey(password, salt);
+
+      const encrypted = await crypto.subtle.encrypt(
+        {name: "AES-GCM", iv}, key, enc.encode(text)
+      );
+
+      const buffer = new Uint8Array(encrypted);
+      const combined = new Uint8Array(salt.byteLength + iv.byteLength + buffer.byteLength);
+      combined.set(salt, 0);
+      combined.set(iv, salt.byteLength);
+      combined.set(buffer, salt.byteLength + iv.byteLength);
+
+      encOutput.textContent = btoa(String.fromCharCode(...combined));
+    }
+
+    async function decryptText() {
+      const password = document.getElementById("encPassword").value;
+      const data = encOutput.textContent;
+      if (!data || !password) return alert("Nothing to decrypt");
+
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      const salt = bytes.slice(0, 16);
+      const iv = bytes.slice(16, 28);
+      const encrypted = bytes.slice(28);
+      const key = await getKey(password, salt);
+
+      try {
+        const decrypted = await crypto.subtle.decrypt(
+          {name: "AES-GCM", iv}, key, encrypted
+        );
+        const dec = new TextDecoder();
+        document.getElementById("fileInput").value = dec.decode(decrypted);
+      } catch {
+        alert("Wrong password or corrupted data!");
+      }
+    }
+
+    // About toggle logic (independent, no auto-collapse)
+    function toggleAbout(el) {
+      el.classList.toggle("active");
+    }
+  </script>
+</body>
+</html>
